@@ -56,10 +56,10 @@ private enum ControlCommandError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .usage: "Usage: MacLockControl apply < request.json"
-        case .invalidInput: "The request is too large."
-        case .cannotLaunch: "MacLock could not open in this user session."
-        case .timeout: "MacLock did not answer within 15 seconds."
+        case .usage: MacLockL10n.text("Usage: MacLockControl apply < request.json")
+        case .invalidInput: MacLockL10n.text("The request is too large.")
+        case .cannotLaunch: MacLockL10n.text("MacLock could not open in this user session.")
+        case .timeout: MacLockL10n.text("MacLock did not answer within 15 seconds.")
         }
     }
 }

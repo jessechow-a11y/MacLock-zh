@@ -35,13 +35,13 @@ public enum TorLockDeadlineError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .durationTooShort:
-            "Choose at least one minute."
+            MacLockL10n.text("Choose at least one minute.")
         case .durationTooLong:
-            "Choose no more than 999 days."
+            MacLockL10n.text("Choose no more than 999 days.")
         case .deadlinePassed:
-            "The confirmed Tor lock time has already passed. Choose a duration again."
+            MacLockL10n.text("The confirmed Tor lock time has already passed. Choose a duration again.")
         case .alreadyCommitted:
-            "An active Tor block cannot be changed or shortened."
+            MacLockL10n.text("An active Tor block cannot be changed or shortened.")
         }
     }
 }

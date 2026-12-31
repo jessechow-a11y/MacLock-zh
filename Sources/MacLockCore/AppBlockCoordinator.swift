@@ -24,13 +24,13 @@ public enum AppBlockError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .invalidApplication: "Choose a macOS application with a bundle identifier."
-        case .cannotBlockMacLock: "MacLock cannot block itself."
-        case .noSelection: "Choose at least one application."
-        case .alreadyActive: "The current app block must finish before another begins."
-        case .invalidStart: "Choose a start time in the next \(LockDeadline.maximumDays) days."
-        case .noScheduledBlock: "Only a block that has not started can be cancelled."
-        case .unavailableInStore: "App blocking is available only in the direct-download edition."
+        case .invalidApplication: MacLockL10n.text("Choose a macOS application with a bundle identifier.")
+        case .cannotBlockMacLock: MacLockL10n.text("MacLock cannot block itself.")
+        case .noSelection: MacLockL10n.text("Choose at least one application.")
+        case .alreadyActive: MacLockL10n.text("The current app block must finish before another begins.")
+        case .invalidStart: MacLockL10n.format("Choose a start time in the next %d days.", LockDeadline.maximumDays)
+        case .noScheduledBlock: MacLockL10n.text("Only a block that has not started can be cancelled.")
+        case .unavailableInStore: MacLockL10n.text("App blocking is available only in the direct-download edition.")
         }
     }
 }
@@ -297,7 +297,7 @@ public final class AppBlockCoordinator: ObservableObject {
             let firstFailure = terminationFailureSince ?? now
             terminationFailureSince = firstFailure
             if now.timeIntervalSince(firstFailure) >= 3 {
-                errorMessage = "Could not close a selected app. Check its permissions or quit it manually. MacLock will keep trying."
+                errorMessage = MacLockL10n.text("Could not close a selected app. Check its permissions or quit it manually. MacLock will keep trying.")
             }
         }
     }

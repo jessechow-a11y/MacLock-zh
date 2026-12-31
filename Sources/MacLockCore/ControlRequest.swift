@@ -65,9 +65,9 @@ public enum ControlRequestError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .missingTime: "The lock request is missing a required time."
-        case .staleRequest: "The lock request is too old. Try again."
-        case .featureUnavailable: "Tor blocking is unavailable in this installation."
+        case .missingTime: MacLockL10n.text("The lock request is missing a required time.")
+        case .staleRequest: MacLockL10n.text("The lock request is too old. Try again.")
+        case .featureUnavailable: MacLockL10n.text("Tor blocking is unavailable in this installation.")
         }
     }
 }

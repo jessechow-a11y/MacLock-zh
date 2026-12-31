@@ -1,0 +1,43 @@
+name: 发布中文版
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*-zh"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 编译通用安装包
+        run: |
+          chmod +x scripts/*.sh scripts/*.py
+          ./scripts/build-zh-dmg.sh
+      - name: 发布到 GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)
+          dmg="dist/MacLock-zh-${version}.dmg"
+          notes=$(cat <<EOF
+          MacLock 简体中文版 ${version}
+
+          - 支持 Apple 芯片和 Intel Mac，系统需要 macOS 14 或更高版本。
+          - 这是临时签名版本，没有 Apple 公证。第一次打开时，请到「系统设置 → 隐私与安全性」里选择「仍要打开」。
+          - 锁定开始后，无法在 MacLock 里提前结束。请先用 1 分钟试用。
+          - 下载后打开 dmg，把 MacLock 拖进「应用程序」文件夹。
+          EOF
+          )
+          if gh release view "v${version}" >/dev/null 2>&1; then
+            gh release upload "v${version}" "$dmg" "$dmg.sha256" --clobber
+            gh release edit "v${version}" --title "MacLock 中文版 ${version}" --notes "$notes"
+          else
+            gh release create "v${version}" "$dmg" "$dmg.sha256" \
+              --title "MacLock 中文版 ${version}" \
+              --notes "$notes"
+          fi

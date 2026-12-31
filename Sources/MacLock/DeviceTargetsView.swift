@@ -10,7 +10,7 @@ struct DeviceTargetsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(title).font(.callout.weight(.medium))
-            Toggle("This Mac", isOn: $thisMac)
+            Toggle(MacLockL10n.text("This Mac"), isOn: $thisMac)
             ForEach(devices) { device in
                 Toggle(
                     device.name,

@@ -265,9 +265,9 @@ public enum ScheduledLockError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .alreadyCommitted:
-            "This Mac lock can no longer be changed."
+            MacLockL10n.text("This Mac lock can no longer be changed. After a lock or schedule is committed, MacLock cannot end it early.")
         case .startPassed:
-            "The confirmed start time has passed. Choose a delay again."
+            MacLockL10n.text("The confirmed start time has passed. Choose a delay again.")
         }
     }
 }

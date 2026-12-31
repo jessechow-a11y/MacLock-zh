@@ -35,15 +35,15 @@ public enum SystemServiceError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .accessibilityPermissionRequired:
-            "MacLock needs Accessibility permission to invoke the macOS Lock Screen command."
+            MacLockL10n.text("MacLock needs Accessibility permission to invoke the macOS Lock Screen command.")
         case .unableToCreateKeyboardEvent:
-            "MacLock could not create the keyboard event needed to lock the screen."
+            MacLockL10n.text("MacLock could not create the keyboard event needed to lock the screen.")
         case let .unableToPreventSleep(code):
-            "MacLock could not keep the Mac awake (IOKit error \(code))."
+            MacLockL10n.format("MacLock could not keep the Mac awake (IOKit error %d).", code)
         case .loginItemRequiresApproval:
-            "Approve MacLock under System Settings → General → Login Items, then try again."
+            MacLockL10n.text("Approve MacLock under System Settings → General → Login Items, then try again.")
         case .guardianUpdating:
-            "MacLock is updating its background helper. Try again in a moment."
+            MacLockL10n.text("MacLock is updating its background helper. Try again in a moment.")
         }
     }
 }
@@ -97,7 +97,7 @@ public final class SystemSleepPreventer: SleepPreventing {
         let result = IOPMAssertionCreateWithName(
             kIOPMAssertionTypePreventUserIdleSystemSleep as CFString,
             IOPMAssertionLevel(kIOPMAssertionLevelOn),
-            "MacLock timer is active" as CFString,
+            MacLockL10n.text("MacLock timer is active") as CFString,
             &newAssertionID
         )
         guard result == kIOReturnSuccess else {

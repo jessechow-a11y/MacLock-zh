@@ -35,11 +35,11 @@ public enum LockDeadlineError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .durationTooShort:
-            "Choose at least one minute."
+            MacLockL10n.text("Choose at least one minute.")
         case .durationTooLong:
-            "Choose no more than \(LockDeadline.maximumDays) days."
+            MacLockL10n.format("Choose no more than %d days.", LockDeadline.maximumDays)
         case .deadlinePassed:
-            "The confirmed lock time has already passed. Choose a duration again."
+            MacLockL10n.text("The confirmed lock time has already passed. Choose a duration again.")
         }
     }
 }
