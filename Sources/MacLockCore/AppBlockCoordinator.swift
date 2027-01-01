@@ -261,12 +261,24 @@ public final class AppBlockCoordinator: ObservableObject {
         finish()
         return
         #else
+        recoverRuntimeStateIfNeeded(now: now)
         guard let persisted = store.loadDeadline(), persisted > now else {
+            // A relaunched window must not erase a block the background helpers are still enforcing.
+            if AppBlockRuntimePolicy.shouldKeepAlive(state: AppBlockRuntimeStore.load(), now: now) {
+                return
+            }
             finish()
             return
         }
-        let ids = Set(store.loadActiveIDs())
+        var ids = Set(store.loadActiveIDs())
             .subtracting([ActiveLockState.appBundleIdentifier])
+        if ids.isEmpty, let runtime = AppBlockRuntimeStore.load() {
+            ids = AppBlockRuntimePolicy.bundleIDsToEnforce(state: runtime, now: now)
+            if ids.isEmpty {
+                ids = Set(runtime.bundleIDs).subtracting([ActiveLockState.appBundleIdentifier])
+            }
+            if !ids.isEmpty { store.saveActiveIDs(ids.sorted()) }
+        }
         guard !ids.isEmpty else { finish(); return }
         let savedNames = store.loadActiveNames()
         activeApps = ids.sorted().map { id in
@@ -345,5 +357,20 @@ public final class AppBlockCoordinator: ObservableObject {
             bundleIDs: activeApps.map(\.id),
             now: now
         )
+    }
+
+    /// If the window process comes back without its saved deadline, keep the
+    /// shared snapshot written for the guardian and protection helper.
+    private func recoverRuntimeStateIfNeeded(now: Date) {
+        if let persisted = store.loadDeadline(), persisted > now { return }
+        guard let runtime = AppBlockRuntimeStore.load(),
+              let runtimeDeadline = runtime.deadline,
+              runtimeDeadline > now
+        else { return }
+        let ids = runtime.bundleIDs.filter { $0 != ActiveLockState.appBundleIdentifier }
+        guard !ids.isEmpty else { return }
+        store.saveDeadline(runtimeDeadline)
+        store.saveScheduledStart(runtime.scheduledStart)
+        store.saveActiveIDs(ids.sorted())
     }
 }

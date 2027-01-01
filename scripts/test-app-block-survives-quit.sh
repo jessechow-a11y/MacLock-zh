@@ -120,6 +120,15 @@ fi
 guardian_pid=$!
 wait_until_dummy_stops
 
+# Guardian may relaunch the window. That must not erase the shared block snapshot.
+sleep 1
+python3 - "$state" "$dummy_id" <<'PY'
+import json, sys
+state = json.load(open(sys.argv[1], encoding="utf-8"))
+if sys.argv[2] not in state.get("bundleIDs", []) or not state.get("deadline"):
+    raise SystemExit("Relaunching MacLock cleared the active app-block snapshot.")
+PY
+
 # Reopening the blocked app while the UI is still gone must fail until the deadline.
 start_dummy
 wait_until_dummy_stops
