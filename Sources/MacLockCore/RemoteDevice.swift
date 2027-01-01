@@ -40,9 +40,9 @@ public enum RemoteDeviceError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .invalidName: "Enter a device name (up to 60 characters)."
-        case .invalidHost: "Enter a Tailscale host name or IP address."
-        case .invalidUsername: "Enter the macOS account name used by SSH."
+        case .invalidName: MacLockL10n.text("Enter a device name (up to 60 characters).")
+        case .invalidHost: MacLockL10n.text("Enter a Tailscale host name or IP address.")
+        case .invalidUsername: MacLockL10n.text("Enter the macOS account name used by SSH.")
         }
     }
 }

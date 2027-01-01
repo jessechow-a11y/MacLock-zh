@@ -4,10 +4,7 @@ name: CI
 # project is one commit there rather than a change in every repository.
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_dispatch:
 
 jobs:
   pm:

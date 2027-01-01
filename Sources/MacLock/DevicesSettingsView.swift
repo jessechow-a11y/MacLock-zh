@@ -19,13 +19,15 @@ struct DevicesSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("Devices").font(.title2.weight(.semibold))
+                Text(MacLockL10n.text("Devices")).font(.title2.weight(.semibold))
                 Spacer()
-                Button("Done") { dismiss() }
+                Button(MacLockL10n.text("Done")) { dismiss() }
             }
 
             Text(
-                "Add Macs that have MacLock installed. SSH must work without a password prompt, and the account must be signed in on that Mac."
+                MacLockL10n.text(
+                    "Add Macs that have MacLock installed. SSH must work without a password prompt, and the account must be signed in on that Mac."
+                )
             )
             .font(.callout)
             .foregroundStyle(.secondary)
@@ -39,16 +41,16 @@ struct DevicesSettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Test") { test(device) }
-                    Button("Edit") { edit(device) }
+                    Button(MacLockL10n.text("Test")) { test(device) }
+                    Button(MacLockL10n.text("Edit")) { edit(device) }
                         .disabled(protectedScheduleIDs.contains(device.id))
-                    Button("Remove", role: .destructive) {
+                    Button(MacLockL10n.text("Remove"), role: .destructive) {
                         if !protectedScheduleIDs.contains(device.id) { store.remove(device.id) }
                     }
                     .disabled(protectedScheduleIDs.contains(device.id))
                 }
                 if protectedScheduleIDs.contains(device.id) {
-                    Text("Cancel its scheduled lock before editing or removing this device.")
+                    Text(MacLockL10n.text("Cancel its scheduled lock before editing or removing this device."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 if let result = connectionResults[device.id] {
@@ -57,18 +59,18 @@ struct DevicesSettingsView: View {
             }
 
             Divider()
-            Text(editingID == nil ? "Add a Mac" : "Edit Mac").font(.headline)
-            TextField("Name, such as MacBook Pro", text: $name)
-            TextField("Tailscale hostname", text: $host)
-            TextField("SSH username", text: $username)
+            Text(MacLockL10n.text(editingID == nil ? "Add a Mac" : "Edit Mac")).font(.headline)
+            TextField(MacLockL10n.text("Name, such as MacBook Pro"), text: $name)
+            TextField(MacLockL10n.text("Tailscale hostname"), text: $host)
+            TextField(MacLockL10n.text("SSH username"), text: $username)
             if let error {
                 Text(error).foregroundStyle(.orange).font(.callout)
             }
             HStack {
-                Button(editingID == nil ? "Add device" : "Save changes") { save() }
+                Button(MacLockL10n.text(editingID == nil ? "Add device" : "Save changes")) { save() }
                     .buttonStyle(.borderedProminent)
                 if editingID != nil {
-                    Button("Cancel edit") { clear() }
+                    Button(MacLockL10n.text("Cancel edit")) { clear() }
                 }
             }
             Spacer()
@@ -76,6 +78,7 @@ struct DevicesSettingsView: View {
         .textFieldStyle(.roundedBorder)
         .padding(24)
         .frame(width: 480, height: 420)
+        .environment(\.locale, MacLockL10n.locale)
     }
 
     private func edit(_ device: RemoteDevice) {
@@ -90,7 +93,7 @@ struct DevicesSettingsView: View {
     private func save() {
         do {
             if let editingID, protectedScheduleIDs.contains(editingID) {
-                error = "Cancel its scheduled lock before changing this device."
+                error = MacLockL10n.text("Cancel its scheduled lock before changing this device.")
                 return
             }
             let device = try RemoteDevice(
@@ -112,7 +115,7 @@ struct DevicesSettingsView: View {
     }
 
     private func test(_ device: RemoteDevice) {
-        connectionResults[device.id] = "Checking…"
+        connectionResults[device.id] = MacLockL10n.text("Checking…")
         Task {
             do {
                 let response = try await RemoteControlTransport.send(
@@ -121,10 +124,10 @@ struct DevicesSettingsView: View {
                 scheduleStore.reconcile(response, for: device.id)
                 connectionResults[device.id] =
                     response.accepted
-                    ? "MacLock answered from this account."
-                    : response.message
+                    ? MacLockL10n.text("MacLock answered from this account.")
+                    : MacLockL10n.displayMessage(response.message)
             } catch {
-                connectionResults[device.id] = error.localizedDescription
+                connectionResults[device.id] = MacLockL10n.displayMessage(error.localizedDescription)
             }
         }
     }

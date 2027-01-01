@@ -17,24 +17,24 @@ struct BlockedApplicationsView: View {
         GroupBox {
             VStack(alignment: .leading, spacing: 12) {
                 if apps.isEmpty {
-                    Text("No applications selected")
+                    Text(MacLockL10n.text("No applications selected"))
                         .foregroundStyle(.secondary)
                 } else {
                     Table(apps) {
-                        TableColumn("Application") { app in
+                        TableColumn(MacLockL10n.text("Application")) { app in
                             BlockedApplicationLabel(
                                 app: app,
                                 isForFutureLocks: coordinator.isActive && !activeIDs.contains(app.id)
                             )
                         }
-                        TableColumn("Action") { app in
+                        TableColumn(MacLockL10n.text("Action")) { app in
                             if savedIDs.contains(app.id) {
-                                Button("Remove") {
+                                Button(MacLockL10n.text("Remove")) {
                                     showingDeferredRemoval = coordinator.removeApplication(bundleIdentifier: app.id)
                                 }
-                                .accessibilityLabel("Remove \(app.name)")
+                                .accessibilityLabel(MacLockL10n.format("Remove %@", app.name))
                             } else {
-                                Text("Until lock ends")
+                                Text(MacLockL10n.text("Until lock ends"))
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -42,9 +42,9 @@ struct BlockedApplicationsView: View {
                     }
                     .frame(height: CGFloat(30 * min(apps.count, 6) + 30))
                 }
-                Button("Add Application…", action: addApplication)
+                Button(MacLockL10n.text("Add Application…"), action: addApplication)
                 if coordinator.isActive && coordinator.untilStart == 0 {
-                    Text("Save your work before adding an app. MacLock will close it immediately.")
+                    Text(MacLockL10n.text("Save your work before adding an app. MacLock will close it immediately."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -52,14 +52,14 @@ struct BlockedApplicationsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(8)
         } label: {
-            Text("Blocked applications")
+            Text(MacLockL10n.text("Blocked applications"))
                 .font(.system(size: 24, weight: .semibold))
                 .accessibilityAddTraits(.isHeader)
         }
-        .alert("Removal takes effect when the current lock ends", isPresented: $showingDeferredRemoval) {
-            Button("OK", role: .cancel) {}
+        .alert(MacLockL10n.text("Removal takes effect when the current lock ends"), isPresented: $showingDeferredRemoval) {
+            Button(MacLockL10n.text("OK"), role: .cancel) {}
         } message: {
-            Text("This app stays blocked until the timer ends. It has been removed from future locks.")
+            Text(MacLockL10n.text("This app stays blocked until the timer ends. It has been removed from future locks."))
         }
     }
 }
@@ -84,7 +84,7 @@ private struct BlockedApplicationLabel: View {
             .accessibilityHidden(true)
             Text(applicationName)
             if isForFutureLocks {
-                Text("Future locks only")
+                Text(MacLockL10n.text("Future locks only"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

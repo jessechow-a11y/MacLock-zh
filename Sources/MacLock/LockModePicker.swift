@@ -1,4 +1,5 @@
 import AppKit
+import MacLockCore
 import SwiftUI
 
 #if !APP_STORE
@@ -7,7 +8,10 @@ struct LockModePicker: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSSegmentedControl {
         let control = NSSegmentedControl(
-            labels: ["Entire Mac", "Selected apps"],
+            labels: [
+                MacLockL10n.text("Entire Mac"),
+                MacLockL10n.text("Selected apps"),
+            ],
             trackingMode: .selectOne,
             target: context.coordinator,
             action: #selector(Coordinator.selectSegment(_:))
@@ -16,13 +20,15 @@ struct LockModePicker: NSViewRepresentable {
         control.segmentDistribution = .fillEqually
         control.setImage(NSImage(systemSymbolName: "laptopcomputer", accessibilityDescription: nil), forSegment: 0)
         control.setImage(NSImage(systemSymbolName: "app.badge", accessibilityDescription: nil), forSegment: 1)
-        control.setAccessibilityLabel("Lock mode")
+        control.setAccessibilityLabel(MacLockL10n.text("Lock mode"))
         return control
     }
 
     func updateNSView(_ control: NSSegmentedControl, context: Context) {
         context.coordinator.selection = $selection
         control.selectedSegment = selection
+        control.setLabel(MacLockL10n.text("Entire Mac"), forSegment: 0)
+        control.setLabel(MacLockL10n.text("Selected apps"), forSegment: 1)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSSegmentedControl, context: Context) -> CGSize? {

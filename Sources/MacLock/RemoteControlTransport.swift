@@ -10,8 +10,8 @@ enum RemoteControlError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .connection(let message): message
-        case .invalidReply: "The remote Mac returned an invalid response."
-        case .timeout: "The remote Mac did not answer within 30 seconds. Its lock state may have changed."
+        case .invalidReply: MacLockL10n.text("The remote Mac returned an invalid response.")
+        case .timeout: MacLockL10n.text("The remote Mac did not answer within 30 seconds. Its lock state may have changed.")
         }
     }
 }
@@ -54,7 +54,7 @@ enum RemoteControlTransport {
                         "-o", "ConnectTimeout=5", "-o", "ConnectionAttempts=1",
                         "-o", "ServerAliveInterval=5", "-o", "ServerAliveCountMax=2",
                         "-l", device.username, device.host,
-                        "/Applications/MacLock.app/Contents/MacOS/MacLockControl apply",
+                        "/Applications/MacLock-zh.app/Contents/MacOS/MacLockControl apply",
                     ]
                     let input = Pipe()
                     let output = Pipe()
@@ -92,19 +92,21 @@ enum RemoteControlTransport {
                         throw RemoteControlError.timeout
                     }
                     guard captures.wait(timeout: .now() + 2) == .success else {
-                        throw RemoteControlError.connection("The SSH output could not be read.")
+                        throw RemoteControlError.connection(MacLockL10n.text("The SSH output could not be read."))
                     }
                     let (reply, replyExceededLimit) = replyCapture.result()
                     let (errorBytes, errorExceededLimit) = errorCapture.result()
                     guard !replyExceededLimit, !errorExceededLimit else {
-                        throw RemoteControlError.connection("The remote Mac returned too much output.")
+                        throw RemoteControlError.connection(MacLockL10n.text("The remote Mac returned too much output."))
                     }
                     let errorText = String(
                         decoding: errorBytes, as: UTF8.self
                     ).trimmingCharacters(in: .whitespacesAndNewlines)
                     guard process.terminationStatus == 0 else {
                         throw RemoteControlError.connection(
-                            errorText.isEmpty ? "SSH exited with status \(process.terminationStatus)." : errorText
+                            errorText.isEmpty
+                                ? MacLockL10n.format("SSH exited with status %d.", process.terminationStatus)
+                                : errorText
                         )
                     }
                     guard let response = try? JSONDecoder().decode(ControlResponse.self, from: reply),
