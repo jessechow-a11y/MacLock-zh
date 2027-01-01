@@ -68,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private let inbox = ControlInbox()
     private var inboxTimer: Timer?
     private var protectionTimer: Timer?
+    private var systemPoweringOff = false
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         UserDefaults.standard.set(["zh-Hans"], forKey: "AppleLanguages")
@@ -86,6 +87,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             TorFeatureMigration.disable()
             #endif
         }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.willPowerOffNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.systemPoweringOff = true }
+        }
         Task {
             do {
                 try await SystemLoginItemRegistrar().prepareOnLaunch()
@@ -96,7 +104,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
                     error.localizedDescription
                 )
             }
+            GuardianFallback.ensureRunning()
         }
+        GuardianFallback.ensureRunning()
         inbox.processPending(mac: coordinator, tor: torCoordinator, torEnabled: features.torBlocking)
         inboxTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
             Task { @MainActor in
@@ -112,6 +122,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         protectionTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.syncProtection()
+                self?.coordinator.refreshAccessibilityPermission()
             }
         }
         DispatchQueue.main.async {
@@ -138,10 +149,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
     func applicationDidBecomeActive(_ notification: Notification) {
         MenuLocalizer.apply()
+        coordinator.refreshAccessibilityPermission()
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        .terminateNow
+        let committed = hasCommittedDeadline()
+        guard TerminationPolicy.shouldAllowQuit(
+            hasCommittedDeadline: committed,
+            systemPoweringOff: systemPoweringOff
+        ) else {
+            presentQuitBlockedAlert()
+            return .terminateCancel
+        }
+        return .terminateNow
+    }
+
+    private func hasCommittedDeadline(now: Date = Date()) -> Bool {
+        if let deadline = coordinator.deadline, deadline > now { return true }
+        if let deadline = appBlockCoordinator.deadline, deadline > now { return true }
+        if features.torBlocking, let deadline = torCoordinator.deadline, deadline > now { return true }
+        return AppBlockRuntimePolicy.shouldKeepAlive(state: AppBlockRuntimeStore.load(), now: now)
+    }
+
+    private func presentQuitBlockedAlert() {
+        let alert = NSAlert()
+        alert.messageText = MacLockL10n.text("A block is in progress. MacLock cannot quit until the timer ends.")
+        alert.informativeText = MacLockL10n.text(
+            "Selected apps stay blocked until the end time, even if this window is closed."
+        )
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: MacLockL10n.text("OK"))
+        alert.runModal()
     }
 }
 

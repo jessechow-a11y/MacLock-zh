@@ -2801,6 +2801,38 @@
         }
       }
     },
+    "A block is in progress. MacLock cannot quit until the timer ends.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A block is in progress. MacLock cannot quit until the timer ends."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏蔽进行中，结束前不能退出"
+          }
+        }
+      }
+    },
+    "Selected apps stay blocked until the end time, even if this window is closed.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected apps stay blocked until the end time, even if this window is closed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "就算关掉窗口，指定应用也会继续被屏蔽，直到结束时间。"
+          }
+        }
+      }
+    },
     "File": {
       "localizations": {
         "en": {

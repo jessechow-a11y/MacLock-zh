@@ -26,8 +26,12 @@ enum ProtectionHelper {
             }
             setImmutable(true, appPath: appPath, force: false)
             writeStatus(deadline: deadline, immutable: isImmutable(appPath: appPath), now: now)
+            // App blocking is independent of the UI process. The clock alone ends it.
+            BackgroundAppBlockEnforcer.enforce(now: now)
             return
         }
+
+        BackgroundAppBlockEnforcer.enforce(now: now)
 
         setImmutable(false, appPath: appPath, force: forceClear)
         if state?.deadline != nil {
