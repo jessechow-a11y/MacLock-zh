@@ -84,7 +84,8 @@ public final class ProcessBundleTerminator: AppProcessTerminating {
             proc_pidpath(pid, pointer.baseAddress, UInt32(pointer.count))
         }
         guard length > 0 else { return nil }
-        return String(cString: buffer)
+        let bytes = buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
+        return String(decoding: bytes, as: UTF8.self)
     }
 }
 

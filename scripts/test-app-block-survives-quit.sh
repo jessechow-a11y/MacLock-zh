@@ -44,11 +44,15 @@ cat > "$dummy_app/Contents/Info.plist" <<EOF
 </dict>
 </plist>
 EOF
-cat > "$dummy_app/Contents/MacOS/BlockTest" <<'EOF'
-#!/bin/sh
-while true; do sleep 1; done
+# A real Mach-O binary is required. A shell script would show up as /bin/sh,
+# which is not inside the .app wrapper and would not match the bundle identifier.
+cat > "$work/BlockTest.c" <<'EOF'
+#include <unistd.h>
+int main(void) {
+  for (;;) pause();
+}
 EOF
-chmod +x "$dummy_app/Contents/MacOS/BlockTest"
+cc -o "$dummy_app/Contents/MacOS/BlockTest" "$work/BlockTest.c"
 
 start_dummy() {
   "$dummy_app/Contents/MacOS/BlockTest" >/dev/null 2>&1 &
@@ -73,6 +77,15 @@ wait_until_dummy_stops() {
     sleep 0.25
   done
   echo "Blocked dummy app was still running." >&2
+  echo "state file:" >&2
+  cat "$state" >&2 || true
+  if [ -n "$guardian_pid" ]; then
+    echo "guardian pid $guardian_pid running? $(kill -0 "$guardian_pid" >/dev/null 2>&1 && echo yes || echo no)" >&2
+  fi
+  if [ -n "$helper_pid" ]; then
+    echo "helper pid $helper_pid running? $(kill -0 "$helper_pid" >/dev/null 2>&1 && echo yes || echo no)" >&2
+  fi
+  ps -axo pid,command | grep -F "$dummy_app/Contents/MacOS/BlockTest" | grep -v grep >&2 || true
   return 1
 }
 
