@@ -16,3 +16,5 @@ jobs:
         run: ./scripts/build-app.sh
       - name: 检查签名
         run: codesign --verify --deep --strict --verbose=2 .build/MacLock.app
+      - name: 检查退出后仍继续屏蔽
+        run: ./scripts/test-app-block-survives-quit.sh

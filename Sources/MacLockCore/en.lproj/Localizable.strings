@@ -175,6 +175,8 @@
 "Hide Others" = "Hide Others";
 "Show All" = "Show All";
 "Quit MacLock" = "Quit MacLock";
+"A block is in progress. MacLock cannot quit until the timer ends." = "A block is in progress. MacLock cannot quit until the timer ends.";
+"Selected apps stay blocked until the end time, even if this window is closed." = "Selected apps stay blocked until the end time, even if this window is closed.";
 "File" = "File";
 "Close" = "Close";
 "Close Window" = "Close Window";

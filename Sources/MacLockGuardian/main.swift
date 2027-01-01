@@ -13,10 +13,7 @@ final class Guardian {
     private var observers: [NSObjectProtocol] = []
 
     init?(workspace: NSWorkspace = .shared) {
-        guard let defaults = UserDefaults(suiteName: ActiveLockState.appBundleIdentifier) else {
-            return nil
-        }
-
+        let defaults = UserDefaults(suiteName: ActiveLockState.appBundleIdentifier) ?? .standard
         guard let executableURL = GuardianExecutable.currentURL() else { return nil }
 
         self.defaults = defaults
@@ -53,11 +50,21 @@ final class Guardian {
             }
         })
 
+        enforceSelectedApps()
         relaunchIfNeeded()
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.relaunchIfNeeded() }
+            Task { @MainActor in
+                self?.enforceSelectedApps()
+                self?.relaunchIfNeeded()
+            }
         }
         RunLoop.main.run()
+    }
+
+    /// Keep closing selected apps even when the window process has been quit or killed.
+    private func enforceSelectedApps(now: Date = Date()) {
+        guard sessionIsActive else { return }
+        BackgroundAppBlockEnforcer.enforce(now: now)
     }
 
     private func relaunchIfNeeded(now: Date = Date()) {
@@ -65,10 +72,13 @@ final class Guardian {
         let appIsRunning = !NSRunningApplication.runningApplications(
             withBundleIdentifier: ActiveLockState.appBundleIdentifier
         ).isEmpty
+        let runtimeActive = AppBlockRuntimePolicy.shouldKeepAlive(
+            state: AppBlockRuntimeStore.load(), now: now
+        )
         guard GuardianPolicy.shouldRelaunch(
             sessionIsActive: sessionIsActive,
             appIsRunning: appIsRunning,
-            hasActiveLock: ActiveLockState.hasActiveLock(
+            hasActiveLock: runtimeActive || ActiveLockState.hasActiveLock(
                 defaults: defaults, now: now,
                 torEnabled: FeatureConfiguration.current.torBlocking
             )
@@ -84,4 +94,12 @@ final class Guardian {
     }
 }
 
-Guardian()?.run()
+if let guardian = Guardian() {
+    guardian.run()
+} else {
+    // Enforcement must continue even if the guardian cannot resolve its app bundle.
+    Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+        BackgroundAppBlockEnforcer.enforce()
+    }
+    RunLoop.main.run()
+}

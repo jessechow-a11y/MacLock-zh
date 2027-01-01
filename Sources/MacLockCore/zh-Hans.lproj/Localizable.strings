@@ -175,6 +175,8 @@
 "Hide Others" = "隐藏其他";
 "Show All" = "全部显示";
 "Quit MacLock" = "退出 MacLock";
+"A block is in progress. MacLock cannot quit until the timer ends." = "屏蔽进行中，结束前不能退出";
+"Selected apps stay blocked until the end time, even if this window is closed." = "就算关掉窗口，指定应用也会继续被屏蔽，直到结束时间。";
 "File" = "文件";
 "Close" = "关闭";
 "Close Window" = "关闭窗口";

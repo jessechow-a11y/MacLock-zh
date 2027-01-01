@@ -135,6 +135,12 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             coordinator.refreshAccessibilityPermission()
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            coordinator.refreshAccessibilityPermission()
+        }
+        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+            coordinator.refreshAccessibilityPermission()
+        }
         .alert(MacLockL10n.text("Lock selected Macs?"), isPresented: $showingMacConfirmation) {
             Button(MacLockL10n.text("Cancel"), role: .cancel) {}
             Button(MacLockL10n.text("Lock"), role: .destructive) {
